@@ -17,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import com.example.monitoreoapp.RegistroActivityScreen
+//import com.example.monitoreoapp.RegistroActivityScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,8 +35,8 @@ fun PantallaCarga() {
     LaunchedEffect(Unit) {
         delay(3000)
         // Usar el Intent clásico más Compose-friendly
-        val intent = Intent(context, RegisActivity::class.java)
-        context.startActivity(intent)
+        //val intent = Intent(context, RegisActivity::class.java)
+        //context.startActivity(intent)
     }
 
     Box(
