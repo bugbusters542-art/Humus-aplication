@@ -17,8 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-//import com.example.monitoreoapp.RegistroActivityScreen
-
+import com.example.monitoreoapp.Registro
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,23 +31,34 @@ class MainActivity : ComponentActivity() {
 fun PantallaCarga() {
     val context = LocalContext.current
 
+    // Lanzar efecto solo una vez al iniciar la pantalla
     LaunchedEffect(Unit) {
-        delay(3000)
-        // Usar el Intent clásico más Compose-friendly
-        //val intent = Intent(context, RegisActivity::class.java)
-        //context.startActivity(intent)
+        delay(3000) // esperar 3 segundos
+        // Intent a la siguiente pantalla: RegistroActivity
+        val intent = Intent(context, Registro::class.java)
+        context.startActivity(intent)
     }
 
+    // Diseño de la pantalla
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF388E3C)),
+            .background(Color(0xFF388E3C)), // fondo verde
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Si tienes logo en drawable, descomenta esta línea:
-            // Image(painter = painterResource(id = R.drawable.logo), contentDescription = null, modifier = Modifier.size(150.dp))
-            Spacer(modifier = Modifier.height(30.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Logo arriba del texto
+            // Asegúrate de tener un drawable llamado "logo.png" o cambia el nombre
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "Logo",
+                modifier = Modifier.size(120.dp)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
                 text = "Cargando...",
                 fontSize = 24.sp,

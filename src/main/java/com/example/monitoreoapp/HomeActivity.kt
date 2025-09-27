@@ -1,184 +1,201 @@
 package com.example.monitoreoapp
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
 fun HomeSugerenciasScreen(
-    cuadrosFila1: List<Painter?> = listOf(null, null, null),
-    cuadrosFila2: List<Painter?> = listOf(null, null, null),
-    onCuadroClick: (Int, Int) -> Unit = { _, _ -> },
-    onMasClick: () -> Unit = {},
+    items: List<Painter?> = List(8) { null }, // lista completa de cuadros
+    onItemClick: (index: Int) -> Unit = {},
     onNotificacionesClick: () -> Unit = {},
-    onMenuClick: () -> Unit = {}
+    onMenuClick: () -> Unit = {},
+    onReportesClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFD2D2D2))
-            .padding(0.dp)
+            .background(Color(0xFF9D9D9D))
+            .padding(12.dp)
     ) {
         // Barra superior
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .background(Color.Transparent)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .height(52.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Sugerencias",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF111111),
+                modifier = Modifier.padding(start = 8.dp)
+            )
             Row {
                 IconButton(onClick = onNotificacionesClick) {
-                    Icon(Icons.Filled.Notifications, contentDescription = "Notificaciones", tint = Color.Black)
+                    Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Color.Black)
                 }
                 IconButton(onClick = onMenuClick) {
-                    Icon(Icons.Filled.Menu, contentDescription = "Menú", tint = Color.Black)
+                    Icon(Icons.Default.Menu, contentDescription = "Menú", tint = Color.Black)
                 }
             }
         }
 
-        // Título
-        Text(
-            text = "Sugerencias",
-            color = Color.Black,
-            fontSize = 18.sp,
-            modifier = Modifier.padding(start = 24.dp, bottom = 6.dp)
-        )
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Fila 1
-        Row(
+        // Grid 2x2 con scroll horizontal
+        Grid2x2Scroll(items = items, onItemClick = onItemClick)
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // Zona de reportes
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 8.dp, top = 6.dp)
-                .height(106.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .height(200.dp)
+                .clickable { onReportesClick() },
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.38f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
-            cuadrosFila1.forEachIndexed { index, icon ->
-                CuadroCard(
-                    painter = icon,
-                    onClick = { onCuadroClick(0, index) }
-                )
-                Spacer(modifier = Modifier.width(12.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp)
+                    .background(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.02f))
+                        )
+                    )
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Text(
+                        "Zona de Reportes",
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
+                        color = Color(0xFF222222)
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                            .background(Color(0xFFF8F8F9).copy(alpha = 0.7f))
+                            .border(BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.25f)), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Gráficos / Contenido", color = Color.Gray)
+                    }
+                }
             }
-            // Botón "Más"
-            MasCard(onClick = onMasClick)
-        }
-
-        // Fila 2
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 8.dp, top = 6.dp)
-                .height(106.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            cuadrosFila2.forEachIndexed { index, icon ->
-                CuadroCard(
-                    painter = icon,
-                    onClick = { onCuadroClick(1, index) }
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-            // Botón "Más"
-            MasCard(onClick = onMasClick)
         }
     }
 }
 
 @Composable
-fun CuadroCard(
+fun Grid2x2Scroll(
+    items: List<Painter?>,
+    onItemClick: (index: Int) -> Unit = {}
+) {
+    val chunkedItems = items.chunked(4) // cada "página" 4 elementos (2x2)
+
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp)
+    ) {
+        itemsIndexed(chunkedItems) { pageIndex, pageItems ->
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Fila 1
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (i in 0 until 2) {
+                        val idx = i
+                        val painter = pageItems.getOrNull(idx)
+                        CuadroFijo(painter) { onItemClick(pageIndex * 4 + idx) }
+                    }
+                }
+                // Fila 2
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (i in 2 until 4) {
+                        val idx = i
+                        val painter = pageItems.getOrNull(idx)
+                        CuadroFijo(painter) { onItemClick(pageIndex * 4 + idx) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CuadroFijo(
     painter: Painter?,
     onClick: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier
-            .size(96.dp)
-            .background(Color.Transparent),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        onClick = onClick
+            .size(120.dp)
+            .clickable { onClick() }
+            .shadow(4.dp, RoundedCornerShape(12.dp)),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             if (painter != null) {
                 Image(
                     painter = painter,
-                    contentDescription = "Icono",
-                    modifier = Modifier.size(52.dp)
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().padding(8.dp)
                 )
             } else {
-                // Placeholder cuando no hay imagen
                 Box(
-                    Modifier
-                        .size(52.dp)
-                        .background(Color(0xFFE0E0E0), shape = CircleShape),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFEFEFF0)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Foto", fontSize = 12.sp, color = Color.Gray)
+                    Text("Foto", color = Color.Gray)
                 }
             }
         }
     }
 }
 
-@Composable
-fun MasCard(onClick: () -> Unit = {}) {
-    Box(
-        modifier = Modifier
-            .size(96.dp)
-            .background(Color.White, shape = RoundedCornerShape(18.dp))
-            .padding(8.dp)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Más", fontSize = 13.sp, color = Color.Gray)
-            Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(Color(0xFFEEEEEE), shape = CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("+", color = Color.Black, fontSize = 20.sp)
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true)
 @Composable
 fun HomeSugerenciasScreenPreview() {
-    HomeSugerenciasScreen(
-        cuadrosFila1 = listOf(null, null, null),
-        cuadrosFila2 = listOf(null, null, null)
-        // Para probar imágenes, pon painterResource(id = R.drawable.tu_icono) en vez de null
-    )
+    val demoList: List<Painter?> = List(8) { null }
+    Surface {
+        HomeSugerenciasScreen(
+            items = demoList,
+            onItemClick = { index -> /* click */ }
+        )
+    }
 }

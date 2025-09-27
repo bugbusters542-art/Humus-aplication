@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun LoginScreen(
+fun MainActivity(
     onContinue: () -> Unit = {},
     onCreateAccount: () -> Unit = {}
 ) {
@@ -176,5 +176,5 @@ fun LoginScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun LoginScreenPreview() {
-    LoginScreen()
+    RegistroNuevoScreen()
 }
