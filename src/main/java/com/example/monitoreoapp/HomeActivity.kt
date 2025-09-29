@@ -1,9 +1,7 @@
 package com.example.monitoreoapp
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -16,7 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
@@ -25,177 +24,207 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// --- DEFINIÇÃO DE CORES PERSONALIZADAS PARA O TEMA ---
+// Baseado na imagem, definimos as cores mais próximas.
+val DarkGreenBackground = Color(0xFF1B3D2B) // Cor escura principal
+val DarkerGreenGradient = Color(0xFF11291A) // Cor mais escura do gradiente
+val LighterGreenGradient = Color(0xFF33583F) // Cor mais clara do gradiente
+val CardBackgroundGlass = Color.White.copy(alpha = 0.08f) // Fundo dos cartões (transparente)
+val CardBorderColor = Color.White.copy(alpha = 0.2f) // Borda dos cartões
+val PrimaryTextColor = Color.White // Texto dos títulos
+val SecondaryTextColor = Color(0xFFCCCCCC) // Texto secundário (se necessário)
+
 @Composable
 fun HomeSugerenciasScreen(
-    items: List<Painter?> = List(8) { null }, // lista completa de cuadros
+    // Adicionamos um Recurso de Drawables para os ícones,
+    // embora no Preview serão usados os mock-ups.
+    items: List<Pair<String, Int?>> = mockSugerenciasData(),
     onItemClick: (index: Int) -> Unit = {},
     onNotificacionesClick: () -> Unit = {},
     onMenuClick: () -> Unit = {},
-    onReportesClick: () -> Unit = {}
 ) {
+    // Gradiente de fundo baseado na imagem
+    val backgroundBrush = Brush.verticalGradient(
+        colors = listOf(LighterGreenGradient, DarkGreenBackground, DarkerGreenGradient)
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9D9D9D))
-            .padding(12.dp)
+            .background(backgroundBrush)
+            .padding(horizontal = 16.dp) // Reduzimos o padding horizontal para que os cartões fiquem mais nas bordas
+            .padding(top = 16.dp)
     ) {
-        // Barra superior
+        // --- Barra Superior (Notificações e Menu) ---
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.End // Alinha Notificações e Menu à direita
         ) {
-            Text(
-                text = "Sugerencias",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF111111),
-                modifier = Modifier.padding(start = 8.dp)
-            )
-            Row {
-                IconButton(onClick = onNotificacionesClick) {
-                    Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Color.Black)
-                }
-                IconButton(onClick = onMenuClick) {
-                    Icon(Icons.Default.Menu, contentDescription = "Menú", tint = Color.Black)
-                }
+            // A campainha na imagem não tem um fundo, apenas o ícone
+            IconButton(onClick = onNotificacionesClick) {
+                Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Color.White.copy(alpha = 0.85f))
+            }
+            // O menu hambúrguer tem 3 linhas grossas, substituiremos pelo ícone padrão por enquanto
+            IconButton(onClick = onMenuClick) {
+                Icon(Icons.Default.Menu, contentDescription = "Menú", tint = Color.White.copy(alpha = 0.85f))
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp)) // Espaço após a barra superior
 
-        // Grid 2x2 con scroll horizontal
-        Grid2x2Scroll(items = items, onItemClick = onItemClick)
+        // --- Título Sugerencias ---
+        Text(
+            text = "Sugerencias",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = PrimaryTextColor,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        // --- Grid 2x2 Fixo (Ajustado para se parecer com a imagem) ---
+        // A primeira seção (Sugerencias) é fixa, sem LazyRow, pois só tem 4 itens visíveis.
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Fila 1
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                val item1 = items.getOrNull(0)
+                val item2 = items.getOrNull(1)
+                item1?.let { CuadroSugerencia(it.first, it.second, true) { onItemClick(0) } }
+                item2?.let { CuadroSugerencia(it.first, it.second, true) { onItemClick(1) } }
+            }
+            Spacer(modifier = Modifier.height(16.dp)) // Aumenta o espaço entre as caixas
 
-        // Zona de reportes
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clickable { onReportesClick() },
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.38f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
-        ) {
-            Box(
+            // --- Seção Mais... (Adaptando a estrutura) ---
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp)
-                    .background(
-                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                            colors = listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.02f))
-                        )
-                    )
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Text(
-                        "Zona de Reportes",
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = Color(0xFF222222)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(Color(0xFFF8F8F9).copy(alpha = 0.7f))
-                            .border(BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.25f)), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Gráficos / Contenido", color = Color.Gray)
-                    }
-                }
+                Text(
+                    text = "Más...",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryTextColor
+                )
+                // Ícone de adição
+                Icon(
+                    painter = painterResource(id = R.drawable.logo), // Assumindo que você tem um ícone de '+' chamado ic_add_circle
+                    contentDescription = "Mais Opções",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Fila 2 (A parte de "Mais...")
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                val item3 = items.getOrNull(2)
+                val item4 = items.getOrNull(3)
+                item3?.let { CuadroSugerencia(it.first, it.second, false) { onItemClick(2) } }
+                item4?.let { CuadroSugerencia(it.first, it.second, false) { onItemClick(3) } }
             }
         }
+
+        // Espaçador para empurrar o conteúdo restante para baixo (se houver)
+        Spacer(modifier = Modifier.height(16.dp))
+        // O restante da tela é preenchido com a cor de fundo, como na imagem
     }
 }
 
+// --- Componente para cada "Cuadro" ---
 @Composable
-fun Grid2x2Scroll(
-    items: List<Painter?>,
-    onItemClick: (index: Int) -> Unit = {}
-) {
-    val chunkedItems = items.chunked(4) // cada "página" 4 elementos (2x2)
-
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp)
-    ) {
-        itemsIndexed(chunkedItems) { pageIndex, pageItems ->
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Fila 1
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (i in 0 until 2) {
-                        val idx = i
-                        val painter = pageItems.getOrNull(idx)
-                        CuadroFijo(painter) { onItemClick(pageIndex * 4 + idx) }
-                    }
-                }
-                // Fila 2
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (i in 2 until 4) {
-                        val idx = i
-                        val painter = pageItems.getOrNull(idx)
-                        CuadroFijo(painter) { onItemClick(pageIndex * 4 + idx) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CuadroFijo(
-    painter: Painter?,
+fun CuadroSugerencia(
+    titulo: String,
+    iconResource: Int?,
+    isFirstSection: Boolean, // Controla o estilo visual entre a primeira e segunda seção
     onClick: () -> Unit = {}
 ) {
+    val cardModifier = Modifier
+        .width(160.dp) // Largura fixa para se ajustar à tela com espaçamentos
+        .height(160.dp) // Altura fixa para ser um quadrado
+        .clickable { onClick() }
+        .clip(RoundedCornerShape(12.dp)) // Arredondamento das bordas
+
+    val cardBackgroundColor = if (isFirstSection) {
+        CardBackgroundGlass // Fundo mais transparente/vidrado para a primeira seção
+    } else {
+        CardBackgroundGlass.copy(alpha = 0.2f) // Fundo um pouco mais opaco para a segunda seção
+    }
+
     Card(
-        modifier = Modifier
-            .size(120.dp)
-            .clickable { onClick() }
-            .shadow(4.dp, RoundedCornerShape(12.dp)),
+        modifier = cardModifier,
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = cardBackgroundColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp), // Sem sombra visível
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp) // Padding interno
         ) {
-            if (painter != null) {
-                Image(
-                    painter = painter,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().padding(8.dp)
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Título na parte superior
+                Text(
+                    text = titulo,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = PrimaryTextColor,
+                    lineHeight = 16.sp // Evita quebra de linha feia
                 )
-            } else {
+
+                // Ícone/Imagem na parte inferior
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFFEFEFF0)),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .height(80.dp), // Altura para o ícone
+                    contentAlignment = Alignment.BottomEnd // Alinha o ícone à direita e ao fundo
                 ) {
-                    Text("Foto", color = Color.Gray)
+                    if (iconResource != null) {
+                        Image(
+                            painter = painterResource(id = iconResource),
+                            contentDescription = null,
+                            modifier = Modifier.size(70.dp).padding(4.dp),
+                            alignment = Alignment.BottomEnd // Alinha a imagem dentro do Box
+                        )
+                    } else {
+                        // Ícone de placeholder se o recurso não for encontrado (ex: no Preview)
+                        Text("Ícone", color = SecondaryTextColor)
+                    }
                 }
             }
         }
     }
 }
 
+// --- Dados de Mockup (Simulando os títulos e ícones da imagem) ---
+// É importante criar recursos (Drawables) para os ícones no seu projeto Android.
+// Por exemplo: ic_calidad_terreno.xml, ic_humedad_terreno.xml, ic_tipos_cultivos.xml, ic_modulo_cosecha.xml
+@Composable
+fun mockSugerenciasData(): List<Pair<String, Int?>> {
+    // Usaremos R.drawable.<nome_do_seu_arquivo>
+    return listOf(
+        Pair("Calidad del terreno", R.drawable.logo), // Crie este drawable
+        Pair("Humedad del terreno", R.drawable.logo), // Crie este drawable
+        Pair("Tipos de cultivos", R.drawable.logo), // Crie este drawable
+        Pair("Modulo de cosecha\ny poscosecha", R.drawable.logo) // Crie este drawable
+    )
+}
+
+// --- Preview para Visualização ---
 @Preview(showBackground = true)
 @Composable
 fun HomeSugerenciasScreenPreview() {
-    val demoList: List<Painter?> = List(8) { null }
+    // Adicione os seus recursos de ícones (.xml ou .png) à pasta res/drawable
+    // para que o preview funcione corretamente no Android Studio.
     Surface {
-        HomeSugerenciasScreen(
-            items = demoList,
-            onItemClick = { index -> /* click */ }
-        )
+        HomeSugerenciasScreen()
     }
 }

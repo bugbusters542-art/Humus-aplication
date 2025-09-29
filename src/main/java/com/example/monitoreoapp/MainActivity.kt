@@ -17,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import com.example.monitoreoapp.Registro
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +35,7 @@ fun PantallaCarga() {
     LaunchedEffect(Unit) {
         delay(3000) // esperar 3 segundos
         // Intent a la siguiente pantalla: RegistroActivity
-        val intent = Intent(context, Registro::class.java)
+        val intent = Intent(context, coroutineContext::class.java)
         context.startActivity(intent)
     }
 
